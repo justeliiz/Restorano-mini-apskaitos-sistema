@@ -1,3 +1,4 @@
+#include <cmath>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -116,6 +117,61 @@ bool ivestiUzsakyma(const vector<menuItemType>& menuList, vector<int>& porcijos)
     return false;
 }
 
+bool printCheck(const vector<menuItemType>& menuList, const vector<int>& porcijos) {
+    const int PVM_PROCENTAI = 21;
+    double tarpineSuma = 0.0;
+    bool yraPatiekalu = false;
+    ostringstream saskaita;
+
+    saskaita << fixed << setprecision(2);
+    saskaita << "--- UŽSAKYMO SĄSKAITA ---\n\n";
+
+    for (size_t i = 0; i < menuList.size(); i++) {
+        if (porcijos[i] > 0) {
+            double eilutesSuma = porcijos[i] * menuList[i].menuPrice;
+            tarpineSuma += eilutesSuma;
+            yraPatiekalu = true;
+
+            saskaita << porcijos[i] << " x " << menuList[i].menuItem
+                     << " - " << eilutesSuma << " EUR\n";
+        }
+    }
+
+    if (!yraPatiekalu) {
+        cout << "\nNepasirinktas nė vienas patiekalas.\n";
+        return true;
+    }
+
+    // PVM suapvalinamas iki vieno cento.
+    double tarpineSumaCentais = round(tarpineSuma * 100.0);
+    double pvmCentais = round(tarpineSumaCentais * PVM_PROCENTAI / 100.0);
+    double pvm = pvmCentais / 100.0;
+    double galutineSuma = tarpineSuma + pvm;
+
+    saskaita << "\nTarpinė suma: " << tarpineSuma << " EUR\n";
+    saskaita << "PVM (" << PVM_PROCENTAI << " %): " << pvm << " EUR\n";
+    saskaita << "Galutinė suma: " << galutineSuma << " EUR\n";
+
+    string saskaitosTekstas = saskaita.str();
+    cout << "\n" << saskaitosTekstas;
+
+    ofstream failas("receipt.txt");
+    if (!failas.is_open()) {
+        cerr << "Klaida: nepavyko atidaryti receipt.txt įrašymui.\n";
+        return false;
+    }
+
+    failas << saskaitosTekstas;
+    failas.close();
+    if (!failas) {
+        cerr << "Klaida: nepavyko įrašyti sąskaitos į receipt.txt.\n";
+        return false;
+    }
+
+    cout << "\nSąskaita išsaugota faile receipt.txt.\n";
+    return true;
+}
+
 int main() {
     vector<menuItemType> menuList;
 
@@ -131,18 +187,8 @@ int main() {
         return 0;
     }
 
-    cout << "\n--- PASIRINKTI PATIEKALAI ---\n";
-    bool uzsakymasTuscias = true;
-
-    for (size_t i = 0; i < menuList.size(); i++) {
-        if (porcijos[i] > 0) {
-            cout << porcijos[i] << " x " << menuList[i].menuItem << "\n";
-            uzsakymasTuscias = false;
-        }
-    }
-
-    if (uzsakymasTuscias) {
-        cout << "Nepasirinktas nė vienas patiekalas.\n";
+    if (!printCheck(menuList, porcijos)) {
+        return 1;
     }
 
     return 0;
