@@ -23,13 +23,18 @@ bool getData(vector<menuItemType>& menuList) {
     }
 
     string eilute;
-    getline(failas, eilute); // Pirmoji failo eilutė yra antraštė.
-    int eilutesNumeris = 1;
+    int eilutesNumeris = 0;
 
     while (getline(failas, eilute)) {
         eilutesNumeris++;
 
-        if (eilute.empty()) {
+        // Windows formato failo eilutės gale gali likti '\r'.
+        if (!eilute.empty() && eilute.back() == '\r') {
+            eilute.pop_back();
+        }
+
+        if (eilute.empty() ||
+            (eilutesNumeris == 1 && eilute == "Patiekalo pavadinimas,Kaina (EUR)")) {
             continue;
         }
 
